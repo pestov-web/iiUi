@@ -1,6 +1,18 @@
 local ns, entries = {}, {}
 UnitClass = function() return "Priest", "PRIEST" end
-C_Spell = { GetSpellName = function(id) if id == 139 then return "Обновление" end end }
+C_Spell = { GetSpellName = function(id)
+    if id == 139 then return "Обновление" end
+    if id == 2061 then return "Быстрое исцеление" end
+end }
+Enum = { SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, FutureSpell = 2 } }
+C_SpellBook = {
+    GetNumSpellBookSkillLines = function() return 1 end,
+    GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = 2 } end,
+    GetSpellBookItemInfo = function(slot)
+        if slot == 1 then return { name = "Обновление", itemType = 1, spellID = 6074 } end
+        return { name = "Быстрое исцеление", itemType = 2, spellID = 2061 }
+    end,
+}
 Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 30 } }
 local combat, characterCount, existing
 InCombatLockdown = function() return combat end
@@ -25,6 +37,7 @@ assert(loadfile("iiUi/Core/HealingMacros.lua"))("iiUi", ns)
 characterCount = 0
 ns.OpenHealingMacros({})
 local create = assert(entries["Обновление"])
+assert(entries["Быстрое исцеление"] == nil)
 combat = true
 create()
 assert(created == 0)

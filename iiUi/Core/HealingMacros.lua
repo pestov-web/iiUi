@@ -2,12 +2,27 @@ local _, ns = ...
 
 local templates = {
     PRIEST = { { 139, "Renew" }, { 2061, "FlashHeal" }, { 17, "Shield" }, { 2060, "Heal" } },
-    DRUID = { { 774, "Rejuv" }, { 8936, "Regrowth" }, { 33763, "Lifebloom" }, { 18562, "Swiftmend" } },
+    DRUID = { { 774, "Rejuv" }, { 8936, "Regrowth" }, { 5185, "HealingTouch" }, { 18562, "Swiftmend" } },
     PALADIN = { { 19750, "FlashLight" }, { 635, "HolyLight" }, { 20473, "HolyShock" } },
     SHAMAN = { { 331, "HealingWave" }, { 8004, "HealingSurge" }, { 1064, "ChainHeal" }, { 61295, "Riptide" } },
-    MONK = { { 116670, "Vivify" }, { 115151, "RenewingMist" }, { 124682, "EnvelopMist" } },
-    EVOKER = { { 361469, "LivingFlame" }, { 355913, "EmeraldBloss" }, { 364343, "Echo" } },
 }
+
+local function knownSpellNames()
+    local names = {}
+    local playerBank = Enum.SpellBookSpellBank.Player
+    for index = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+        local line = C_SpellBook.GetSpellBookSkillLineInfo(index)
+        if line and not line.shouldHide and not line.offSpecID then
+            for slot = line.itemIndexOffset + 1, line.itemIndexOffset + line.numSpellBookItems do
+                local spell = C_SpellBook.GetSpellBookItemInfo(slot, playerBank)
+                if spell and spell.name and spell.itemType == Enum.SpellBookItemType.Spell then
+                    names[spell.name] = true
+                end
+            end
+        end
+    end
+    return names
+end
 
 local function createForCharacter(name, spellName)
     if InCombatLockdown() then
@@ -46,17 +61,23 @@ end
 function ns.OpenHealingMacros(owner)
     local _, class = UnitClass("player")
     MenuUtil.CreateContextMenu(owner, function(_, root)
+        local classTemplates = templates[class]
+        if not classTemplates then
+            root:CreateTitle("Для этого класса нет шаблонов лечения")
+            return
+        end
+        local known = knownSpellNames()
         local count = 0
-        for _, template in ipairs(templates[class] or {}) do
+        for _, template in ipairs(classTemplates) do
             local spellName = C_Spell.GetSpellName(template[1])
-            if spellName then
+            if known[spellName] then
                 local name = "ii " .. template[2]
                 root:CreateButton(spellName, function() createForCharacter(name, spellName) end)
                 count = count + 1
             end
         end
         if count == 0 then
-            root:CreateTitle("Для этого класса нет шаблонов лечения")
+            root:CreateTitle("Нет изученных заклинаний для этих шаблонов")
         end
     end)
 end
