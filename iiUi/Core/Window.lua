@@ -60,8 +60,9 @@ local function createWindow()
     local party = button("Рамки группы", 235, y - 22, 185, function() openOptions(ns.OpenPartySettings) end)
     local minimap = button("Миникарта", 22, y - 54, 185, function() openOptions(SlashCmdList.IIUI_MINIMAP) end)
     local automation = button("Автоматизация и масштаб", 235, y - 54, 185, function() openOptions(SlashCmdList.IIUI_SETTINGS) end)
+    button("Макросы лечения", 22, y - 86, 185, ns.OpenHealingMacros)
 
-    y = y - 103
+    y = y - 135
     label("LynStats", 22, y, "GameFontNormal")
     local clock = checkbox("Часы", 18, y - 17, function(value)
         SlashCmdList.IIUI_LYNSTATS_CLOCK(value and "on" or "off")

@@ -51,15 +51,18 @@ function setting:SetValue(value, immediate)
     assert(immediate == true)
     self.value = value
 end
-local moved = false
+local moved, macroOwner
 local ns = {
     ModuleSettings = { { label = "Test module", setting = setting } },
     OpenPartySettings = noop,
     OpenMovers = function() moved = true; return true end,
+    OpenHealingMacros = function(owner) macroOwner = owner end,
 }
 assert(loadfile("iiUi/Core/Window.lua"))("iiUi", ns)
 iiUi_OpenSettings()
 assert(frame.shown and controls["Test module"].checked)
+controls["Макросы лечения"]:OnClick()
+assert(macroOwner == controls["Макросы лечения"])
 controls["Test module"]:SetChecked(false)
 controls["Test module"]:OnClick()
 assert(setting:GetValue() == false)

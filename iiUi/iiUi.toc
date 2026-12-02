@@ -11,6 +11,7 @@
 
 Core\Modules.lua
 Core\Movers.lua
+Core\HealingMacros.lua
 Core\Window.lua
 Libs\oUF\oUF.xml
 Modules\iiFilter\iiFilter.lua
