@@ -1,5 +1,6 @@
 local addonName, ns = ...
 local modules = {
+    { id = "filter", label = "iiFilter — эффекты по центру (требуется oUF)" },
     { id = "unitframes", label = "Рамки персонажей (oUF)" },
     { id = "minimap", label = "Квадратная миникарта" },
     { id = "stats", label = "Задержка, FPS и координаты (LynStats)" },

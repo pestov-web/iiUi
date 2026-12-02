@@ -106,14 +106,6 @@ modules.Register("unitframes", function(...)
         end
     end
 
-    -- Стартовый список по ID заклинаний из исходников Blizzard.
-    -- Совпадение с ID наложенной ауры проверяем в клиенте Forever.
-    local trackedDebuffByClass = {
-        DRUID = 8921,       -- Лунный огонь
-        SHAMAN = 188389,    -- Огненный шок
-        WARLOCK = 172,      -- Порча
-    }
-
     local function createTargetAuras(frame)
         -- Дебаффы идут первыми под рамкой цели, баффы начинаются с отдельного ряда.
         local auras = frame:CreateAurasElement({
@@ -136,18 +128,6 @@ modules.Register("unitframes", function(...)
             maxFrameCount = 16,
             layout = { forceNewLine = true },
         })
-        local _, playerClass = UnitClass("player")
-        local spellID = trackedDebuffByClass[playerClass]
-        if spellID then
-            local key = auras:AddSlot("HARMFUL|PLAYER", {
-                size = 36,
-                showDebuffBorder = true,
-                candidateFilters = { includeSpellIDs = { [spellID] = true } },
-            })
-            local slot = auras:GetAuraSlotFrame(key)
-            slot:ClearAllPoints()
-            slot:SetPoint("LEFT", frame, "RIGHT", 24, 0)
-        end
         return auras
     end
 
@@ -227,6 +207,9 @@ modules.Register("unitframes", function(...)
             auras.elementSpacing = 1
             auras:AddGroup("HARMFUL", { maxFrameCount = 5, showDebuffBorder = true })
             frame.Auras = auras
+        end
+        if modules.AddFilterAuras then
+            frame.Auras = modules.AddFilterAuras(frame, unit, frame.Auras)
         end
     end)
 

@@ -10,6 +10,7 @@
 Core\Modules.lua
 Core\Movers.lua
 Libs\oUF\oUF.xml
+Modules\iiFilter\iiFilter.lua
 Modules\oUF_iiUi\layout.lua
 Modules\oUF_iiUi\group-button.xml
 Modules\oUF_iiUi\groups.lua
