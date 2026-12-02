@@ -4,7 +4,7 @@ modules.Register("unitframes", function(...)
     local oUF = ns.oUF
 
     local texture = [[Interface\AddOns\iiUi\Media\oUF_iiUi\Smoothv2]]
-    local powerSize = 3
+    local raidPowerSize, partyPowerSize = 3, 5
     -- Все ранги одного заклинания занимают один слот.
     local trackedBuffRanks = {
         PRIEST = {
@@ -112,13 +112,13 @@ modules.Register("unitframes", function(...)
             if isRaid then
                 -- В рейде ресурс отображается вертикальной полосой справа.
                 power:SetPoint("TOPRIGHT")
-                power:SetWidth(powerSize)
+                power:SetWidth(raidPowerSize)
                 power:SetOrientation("VERTICAL")
-                health:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -powerSize - 1, 0)
+                health:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -raidPowerSize - 1, 0)
             else
                 power:SetPoint("BOTTOMLEFT")
-                power:SetHeight(powerSize)
-                health:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, powerSize + 1)
+                power:SetHeight(partyPowerSize)
+                health:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, partyPowerSize + 1)
             end
 
             -- oUF берёт прогноз из клиента и сам обновляет ширину и значение полосы.
@@ -131,11 +131,16 @@ modules.Register("unitframes", function(...)
             health.incomingHealOverflow = 1
 
             -- HARMFUL|RAID оставляет эффекты, которые может снять сам персонаж.
-            local auras = frame:CreateAurasElement({ layoutLimit = 12, growthX = "LEFT", initialAnchor = "TOPRIGHT" })
-            auras:SetPoint("RIGHT", health, "RIGHT", -1, 0)
+            local dispelSize = isRaid and 12 or 16
+            local auras = frame:CreateAurasElement({ layoutLimit = dispelSize, growthX = "LEFT", initialAnchor = "TOPRIGHT" })
+            if isRaid then
+                auras:SetPoint("RIGHT", health, "RIGHT", -1, 0)
+            else
+                auras:SetPoint("TOPRIGHT", health, "TOPRIGHT", -3, -2)
+            end
             local dispelOptions = {
                 maxFrameCount = 1,
-                size = 12,
+                size = dispelSize,
                 showDebuffBorder = true,
                 disableMouse = true,
                 disableCooldown = true,
@@ -147,9 +152,9 @@ modules.Register("unitframes", function(...)
 
             for index, spellIDs in ipairs(trackedBuffs) do
                 local key = auras:AddSlot("HELPFUL|PLAYER", {
-                    size = isRaid and 7 or 8,
+                    size = isRaid and 7 or 14,
                     disableMouse = true,
-                    disableCooldown = true,
+                    disableCooldown = isRaid,
                     candidateFilters = { includeSpellIDs = spellIDs },
                 })
                 local slot = auras:GetAuraSlotFrame(key)
@@ -158,21 +163,28 @@ modules.Register("unitframes", function(...)
                     -- Два значка помещаются между лидером и ролью.
                     slot:SetPoint("BOTTOMLEFT", health, "BOTTOMLEFT", 11 + (index - 1) * 8, 1)
                 else
-                    slot:SetPoint("RIGHT", health, "RIGHT", -15 - (index - 1) * 9, 0)
+                    slot:SetPoint("BOTTOMRIGHT", health, "BOTTOMRIGHT", -4 - (index - 1) * 17, 2)
                 end
             end
 
-            local name = health:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            local name = health:CreateFontString(nil, "OVERLAY", isRaid and "GameFontNormalSmall" or "GameFontHighlight")
             name:SetWordWrap(false)
             name:SetMaxLines(1)
-            name:SetPoint("LEFT", health, "LEFT", 2, 0)
-            name:SetPoint("RIGHT", health, "RIGHT", (not isRaid and #trackedBuffs > 0) and -34 or -14, 0)
+            name:SetPoint("LEFT", health, "LEFT", isRaid and 2 or 6, 0)
+            name:SetPoint("RIGHT", health, "RIGHT", isRaid and -14 or -90, 0)
             frame:Tag(name, "[status<$ ][name]")
+
+            if not isRaid then
+                name:SetJustifyH("LEFT")
+                local percent = health:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+                percent:SetPoint("RIGHT", health, "RIGHT", -42, 0)
+                frame:Tag(percent, "[perhp<$%]")
+            end
 
             -- У каждой иконки свой угол, чтобы метка и проверка готовности не перекрывались.
             local marker = health:CreateTexture(nil, "OVERLAY")
             marker:SetSize(15, 15)
-            marker:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
+            marker:SetPoint(isRaid and "TOPRIGHT" or "TOP", frame, isRaid and "TOPRIGHT" or "TOP", 0, 0)
             frame.RaidTargetIndicator = marker
 
             local ready = health:CreateTexture(nil, "OVERLAY")
@@ -186,7 +198,11 @@ modules.Register("unitframes", function(...)
             leader:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, 0)
             frame.LeaderIndicator = leader
 
-            frame.GroupRoleIndicator = indicator(frame, 10, "BOTTOMRIGHT", isRaid and -4 or 0, 0)
+            if isRaid then
+                frame.GroupRoleIndicator = indicator(frame, 10, "BOTTOMRIGHT", -4, 0)
+            else
+                frame.GroupRoleIndicator = indicator(frame, 11, "BOTTOMLEFT", 16, partyPowerSize + 2)
+            end
             frame.ResurrectIndicator = indicator(frame, 12, "CENTER", 0, 0)
             frame.SummonIndicator = indicator(frame, 12, "CENTER", 0, -10)
 
@@ -205,29 +221,27 @@ modules.Register("unitframes", function(...)
     oUF:RegisterStyle("iiUi Party", groupStyle(false))
     oUF:SetActiveStyle("iiUi Party")
     local showPartyTargets = iiUiDB.showPartyTargets == true
-    local partyWidth = showPartyTargets and 181 or 100
+    local memberWidth, memberHeight, targetWidth, gap, count = 224, 48, 96, 6, 4
+    local width = memberWidth + (showPartyTargets and targetWidth + gap or 0)
+    local height = count * memberHeight + (count - 1) * gap
     local party = CreateFrame("Frame", "oUF_iiUiParty", UIParent, "SecureFrameTemplate")
-    local partyScale = 2
-    local width, height = partyWidth * partyScale, 79 * partyScale
     party:SetSize(width, height)
     ns.RegisterMover("party", "Группа", party, width, height, "LEFT", 27, 0)
 
     -- Create the four unit buttons at load time. oUF registers each with the secure unit watch.
-    for index = 1, 4 do
+    for index = 1, count do
         local unit = "party" .. index
         local frame = oUF:Spawn(unit, "oUF_iiUiPartyUnitButton" .. index)
         frame:SetParent(party)
-        frame:SetScale(partyScale)
-        frame:SetSize(100, 16)
-        frame:SetPoint("BOTTOMRIGHT", party, "BOTTOMRIGHT", 0, (index - 1) * 21)
+        frame:SetSize(memberWidth, memberHeight)
+        frame:SetPoint("TOPRIGHT", party, "TOPRIGHT", 0, -(index - 1) * (memberHeight + gap))
         frame:RegisterEvent("GROUP_ROSTER_UPDATE", frame.UpdateAllElements, true)
 
         if showPartyTargets then
             local target = oUF:Spawn(unit .. "target", "oUF_iiUiPartyUnitButton" .. index .. "Target")
             target:SetParent(party)
-            target:SetScale(partyScale)
-            target:SetSize(76, 16)
-            target:SetPoint("RIGHT", frame, "LEFT", -5, 0)
+            target:SetSize(targetWidth, memberHeight)
+            target:SetPoint("RIGHT", frame, "LEFT", -gap, 0)
         end
     end
     RegisterAttributeDriver(party, "state-visibility", "[group:raid] hide; [@party1,exists] show; hide")

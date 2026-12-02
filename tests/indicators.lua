@@ -4,7 +4,7 @@ local function widget()
         SetColorTexture=noop, SetStatusBarTexture=noop, SetStatusBarColor=noop, SetReverseFill=noop,
         SetWidth=noop, SetHeight=noop, SetOrientation=noop, SetClipsChildren=noop, SetScript=noop,
         SetFrameStrata=noop, SetClampedToScreen=noop, SetHighlightTexture=noop,
-        SetText=noop, RegisterEvent=noop, SetVisibility=noop, HookScript=noop, Tag=noop }
+        SetText=noop, SetJustifyH=noop, RegisterEvent=noop, SetVisibility=noop, HookScript=noop, Tag=noop }
     function methods:SetTexture(path) self.texture = path end
     function methods:Hide() self.hidden = true end
     methods.CreateTexture, methods.GetStatusBarTexture, methods.CreateFontString = widget, widget, widget
@@ -28,14 +28,14 @@ local function loadModule(path)
 end
 
 local styles = {}
-local partyUnits, partyDriver, partyContainer
+local partyUnits, partyButtons, partyDriver, partyContainer
 function RegisterAttributeDriver(frame, attribute, condition)
     assert(frame == partyContainer and attribute == "state-visibility")
     partyDriver = condition
 end
 ns.RegisterMover = function(id, _, frame, width, height, point, _, y)
     if id == "party" then
-        assert(width == (iiUiDB.showPartyTargets and 362 or 200) and height == 158)
+        assert(width == (iiUiDB.showPartyTargets and 326 or 224) and height == 210)
         assert(point == "LEFT" and y == 0)
         partyContainer = frame
     end
@@ -47,21 +47,28 @@ ns.oUF = {
         partyUnits[#partyUnits + 1] = unit
         local frame = widget()
         frame.SetParent = noop
-        frame.SetScale = function(_, scale) assert(scale == 2) end
+        frame.SetSize = function(_, width, height)
+            assert(width == (unit:match("target$") and 96 or 224) and height == 48)
+        end
+        frame.SetPoint = function(_, ...) partyButtons[unit] = { ... } end
         return frame
     end,
 }
 local function checkGroupAuras(class, style, expectedRanks)
     UnitClass = function() return class, class end
     partyUnits = {}
+    partyButtons = {}
     partyDriver = nil
     loadModule("oUF_iiUi/groups.lua")
     assert(CompactRaidFrameContainer.parent.hidden)
     local expected = {}
     for index = 1, 4 do
-        expected[#expected + 1] = "party" .. index
+        local unit = "party" .. index
+        expected[#expected + 1] = unit
+        local anchor = partyButtons[unit]
+        assert(anchor[1] == "TOPRIGHT" and anchor[2] == partyContainer and anchor[5] == -(index - 1) * 54)
         if iiUiDB.showPartyTargets then
-            expected[#expected + 1] = "party" .. index .. "target"
+            expected[#expected + 1] = unit .. "target"
         end
     end
     assert(table.concat(partyUnits, ",") == table.concat(expected, ","))
