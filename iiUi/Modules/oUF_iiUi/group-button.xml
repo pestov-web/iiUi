@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- Регистрируем клики в шаблоне, чтобы заголовок мог создавать кнопки и в бою. -->
+    <Button name="iiUiGroupUnitButtonTemplate" virtual="true"
+        inherits="SecureUnitButtonTemplate, SecureHandlerStateTemplate, SecureHandlerEnterLeaveTemplate, PingableUnitFrameTemplate"
+        registerForClicks="LeftButtonUp,RightButtonUp"/>
+</Ui>

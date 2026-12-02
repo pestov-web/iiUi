@@ -1,0 +1,21 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## Title: iiUi
+## Notes: iiUi for WoW Forever
+## Dependencies: Blizzard_Minimap, Blizzard_ColorPickerFrame
+## OptionalDeps: Clique
+## SavedVariables: iiUiDB, iiUiMinimapDB
+## SavedVariablesPerCharacter: iiUiCharacterDB
+
+Core\Modules.lua
+Core\Movers.lua
+Libs\oUF\oUF.xml
+Modules\oUF_iiUi\layout.lua
+Modules\oUF_iiUi\group-button.xml
+Modules\oUF_iiUi\groups.lua
+Modules\aMinimap\aMinimap.lua
+Modules\aSettings\aSettings.lua
+Modules\aSettings\automation.lua
+Modules\aSettings\mounts.lua
+Modules\aSettings\settings.lua
+Core\Commands.lua
