@@ -153,9 +153,6 @@ modules.Register("minimap", function(...)
         end
     end)
 
-    -- Сохраняем штатные якоря для Edit Mode и кнопки сторонних аддонов.
-    cluster.Tracking:SetAlpha(0)
-    tracking:EnableMouse(false)
     MinimapZoneText:SetParent(border)
     MinimapZoneText:ClearAllPoints()
     MinimapZoneText:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", 7, 5)
@@ -181,10 +178,38 @@ modules.Register("minimap", function(...)
         if not C_GameRules.IsGameRuleActive(Enum.GameRule.WorldMapDisabled) then ToggleWorldMap() end
     end)
 
+    local dayNight
+    if cluster.DielFrame then
+        cluster.DielFrame:SetAlpha(0)
+        local indicator = CreateFrame("Frame", nil, Minimap)
+        indicator:SetSize(16, 16)
+        indicator:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+        local icon = indicator:CreateTexture(nil, "ARTWORK")
+        icon:SetAllPoints()
+        local function updateDayNight(isDayTime)
+            icon:SetTexture(isDayTime and [[Interface\AddOns\iiUi\Media\aMinimap\sun.tga]]
+                or [[Interface\AddOns\iiUi\Media\aMinimap\moon.tga]])
+        end
+        indicator:RegisterEvent("DIEL_CYCLE_CHANGED")
+        indicator:SetScript("OnEvent", function(_, _, isDayTime) updateDayNight(isDayTime) end)
+        updateDayNight(C_DateAndTime.IsDayTime())
+        dayNight = indicator
+    end
+
     local function anchorHeader()
         AddonCompartmentFrame:ClearAllPoints()
         AddonCompartmentFrame:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", -3, -3)
         AddonCompartmentFrame:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+
+        local trackingFrame = cluster.Tracking
+        trackingFrame:ClearAllPoints()
+        trackingFrame:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", -31, -5)
+        trackingFrame:SetFrameLevel(Minimap:GetFrameLevel() + 5)
+
+        if dayNight then
+            dayNight:ClearAllPoints()
+            dayNight:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", -54, -6)
+        end
     end
     hooksecurefunc(cluster, "SetHeaderUnderneath", anchorHeader)
     anchorHeader()
