@@ -22,7 +22,7 @@ modules.Register("unitframes", function(...)
     local _, ns = ...
     local oUF = ns.oUF
 
-    local texture = [[Interface\TargetingFrame\UI-StatusBar]]
+    local texture = [[Interface\AddOns\iiUi\Media\oUF_iiUi\Smoothv2]]
     local width, height = 243, 16
     local compact = {
         targettarget = { height = 6, power = false },
