@@ -22,7 +22,7 @@ modules.Register("unitframes", function(...)
     local _, ns = ...
     local oUF = ns.oUF
 
-    local texture = [[Interface\AddOns\iiUi\Media\oUF_iiUi\Smoothv2]]
+    local texture = [[Interface\TargetingFrame\UI-StatusBar]]
     local width, height = 243, 16
     local compact = {
         targettarget = { height = 6, power = false },
@@ -214,17 +214,17 @@ modules.Register("unitframes", function(...)
     end)
 
     oUF:SetActiveStyle("iiUi Forever")
-    local function spawn(unit, name, label, point, relativeTo, relativePoint, x, y)
+    local function spawn(unit, name, label, point, relativeTo, relativePoint, x, y, padding)
         local frame = oUF:Spawn(unit, name)
         local frameWidth, frameHeight = frame:GetSize()
-        modules.RegisterMover(unit, label, frame, frameWidth, frameHeight, point, x, y, relativeTo, relativePoint)
+        modules.RegisterMover(unit, label, frame, frameWidth, frameHeight, point, x, y, relativeTo, relativePoint, padding)
         return frame
     end
 
-    spawn("player", "oUF_iiUiPlayer", "Игрок", "TOPRIGHT", UIParent, "BOTTOM", -85, 300)
-    spawn("target", "oUF_iiUiTarget", "Цель", "TOPLEFT", UIParent, "BOTTOM", 85, 300)
-    spawn("targettarget", "oUF_iiUiTargetTarget", "Цель цели", "TOP", UIParent, "BOTTOM", 0, 300)
-    local focus = spawn("focus", "oUF_iiUiFocus", "Фокус", "TOPLEFT", UIParent, "BOTTOMLEFT", 32, 300)
-    spawn("focustarget", "oUF_iiUiFocusTarget", "Цель фокуса", "LEFT", focus, "RIGHT", 5, 0)
-    spawn("pet", "oUF_iiUiPet", "Питомец", "TOP", UIParent, "BOTTOM", 0, 325)
+    spawn("player", "oUF_iiUiPlayer", "Игрок", "TOPRIGHT", UIParent, "BOTTOM", -85, 300, { top = 32, left = 37, right = 19 })
+    spawn("target", "oUF_iiUiTarget", "Цель", "TOPLEFT", UIParent, "BOTTOM", 85, 300, { top = 32, bottom = 127, left = 2, right = 19 })
+    spawn("targettarget", "oUF_iiUiTargetTarget", "Цель цели", "TOP", UIParent, "BOTTOM", 0, 300, { top = 18 })
+    local focus = spawn("focus", "oUF_iiUiFocus", "Фокус", "TOPLEFT", UIParent, "BOTTOMLEFT", 32, 300, { top = 32, bottom = 23, right = 4 })
+    spawn("focustarget", "oUF_iiUiFocusTarget", "Цель фокуса", "LEFT", focus, "RIGHT", 5, 0, { top = 18 })
+    spawn("pet", "oUF_iiUiPet", "Питомец", "TOP", UIParent, "BOTTOM", 0, 325, { top = 18 })
 end)

@@ -1,5 +1,9 @@
 local function noop() end
-CreateFrame = function() return { RegisterEvent = noop, SetScript = noop } end
+local frame
+CreateFrame = function()
+    frame = { RegisterEvent = noop, UnregisterEvent = noop, SetScript = function(self, _, handler) self.event = handler end }
+    return frame
+end
 InCombatLockdown = function() return false end
 GetPhysicalScreenSize = function() return 1920, 1080 end
 
@@ -24,3 +28,12 @@ assert(cvars.useUiScale == "1" and iiUiDB.previousUIScale.scale == "0.9")
 SlashCmdList.IIUISCALE("off")
 assert(cvars.uiScale == "0.9" and cvars.useUiScale == "0")
 assert(iiUiDB.UIScale == false and iiUiDB.previousUIScale == nil)
+
+SlashCmdList.IIUISCALE("on")
+SlashCmdList = {}
+ns.Register = noop
+assert(loadfile("iiUi/Modules/aSettings/aSettings.lua"))("iiUi", ns)
+frame:event("PLAYER_LOGIN")
+assert(SlashCmdList.IIUISCALE == nil)
+assert(cvars.uiScale == "0.9" and cvars.useUiScale == "0")
+assert(iiUiDB.UIScale == true and iiUiDB.previousUIScale == nil)

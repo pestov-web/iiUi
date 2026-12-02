@@ -24,4 +24,5 @@ Modules\aSettings\aSettings.lua
 Modules\aSettings\automation.lua
 Modules\aSettings\mounts.lua
 Modules\aSettings\settings.lua
+Modules\snt_rufix\tooltip.lua
 Core\Commands.lua

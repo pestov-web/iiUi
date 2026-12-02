@@ -22,18 +22,25 @@ local function place(frame, item)
     -- Сохраняем точку привязки как долю экрана. Весь образец должен оставаться видимым.
     local width, height = UIParent:GetSize()
     local anchor = anchors[item.point]
-    local minX, minY = item.width * anchor[1], item.height * anchor[2]
-    local maxX, maxY = width - item.width + minX, height - item.height + minY
+    local offsetX, offsetY = item.width * anchor[1], item.height * anchor[2]
+    local padding = item.padding
+    local minX = offsetX + (padding.left or 0)
+    local minY = offsetY + (padding.bottom or 0)
+    local maxX = width - item.width + offsetX - (padding.right or 0)
+    local maxY = height - item.height + offsetY - (padding.top or 0)
+    if minX > maxX then minX, maxX = offsetX, width - item.width + offsetX end
+    if minY > maxY then minY, maxY = offsetY, height - item.height + offsetY end
     local x = math.max(minX, math.min(maxX, position.x * width))
     local y = math.max(minY, math.min(maxY, position.y * height))
     frame:SetPoint(item.point, UIParent, "BOTTOMLEFT", x, y)
 end
 
-function ns.RegisterMover(id, label, frame, width, height, point, x, y, relativeTo, relativePoint)
+function ns.RegisterMover(id, label, frame, width, height, point, x, y, relativeTo, relativePoint, padding)
     if type(iiUiCharacterDB.positions) ~= "table" then iiUiCharacterDB.positions = {} end
     local item = {
         id = id, label = label, frame = frame, width = width, height = height,
         point = point, x = x, y = y, relativeTo = relativeTo or UIParent, relativePoint = relativePoint or point,
+        padding = padding or {},
     }
     elements[id] = item
     if InCombatLockdown() then

@@ -13,7 +13,7 @@ modules.Register("stats", function(...)
 
     -- Используем настройку клиента по умолчанию и убираем дублирующую строку.
     local nativeCoords = MinimapCluster.MinimapContainer.PlayerCoords
-    if nativeCoords then nativeCoords:SetAlpha(0) end
+    if nativeCoords then nativeCoords:Hide() end
 
     local function coordinates()
         local enabled = iiUiStatsDB.showCoords
@@ -149,8 +149,13 @@ modules.Register("stats", function(...)
     panel:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
     panel:RegisterEvent("ITEM_DATA_LOAD_RESULT")
     panel:SetScript("OnEvent", function(self, event, id, success)
-        if event == "ITEM_DATA_LOAD_RESULT" and
-            (issecretvalue(id) or issecretvalue(success) or id ~= pendingItemID or not success) then return end
+        if event == "ITEM_DATA_LOAD_RESULT" then
+            if issecretvalue(id) or issecretvalue(success) or id ~= pendingItemID then return end
+            if not success then
+                pendingItemID = nil
+                return
+            end
+        end
         if GameTooltip:IsShown() and GameTooltip:IsOwned(self) then drawTooltip() end
     end)
 

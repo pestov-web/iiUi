@@ -10,7 +10,6 @@ local playerProcs = {
 }
 
 local targetDots = {
-    DEATHKNIGHT = { { 55095 }, { 55078 } }, -- Frost Fever, Blood Plague
     DRUID = { { 8921, 164812 }, { 1079 } }, -- Moonfire, Rip
     PRIEST = { { 589 }, { 34914 }, { 2944 } }, -- Shadow Word: Pain, Vampiric Touch, Devouring Plague
     ROGUE = { { 703 }, { 1943 } }, -- Garrote, Rupture

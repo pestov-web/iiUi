@@ -139,21 +139,25 @@ modules.Register("minimap", function(...)
         end)
     end
 
-    -- Штатный обработчик ставит метку на карте независимо от кнопки.
-    local originalMouseUp = Minimap:GetScript("OnMouseUp")
-    Minimap:SetScript("OnMouseUp", function(self, mouseButton, ...)
+    Minimap:SetScript("OnMouseUp", function(self, mouseButton)
         if mouseButton == "MiddleButton" then
             if cluster.Tracking:IsShown() then
                 tracking:SetMenuOpen(not tracking:IsMenuOpen())
             end
         elseif mouseButton == "RightButton" then
             openShortcuts()
-        elseif mouseButton == "LeftButton" and originalMouseUp then
-            originalMouseUp(self, mouseButton, ...)
+        elseif mouseButton == "LeftButton" then
+            local x, y = GetCursorPosition()
+            local centerX, centerY = self:GetCenter()
+            local scale = self:GetEffectiveScale()
+            x, y = x / scale - centerX, y / scale - centerY
+            if math.abs(x) <= self:GetWidth() / 2 and math.abs(y) <= self:GetHeight() / 2 then
+                self:PingLocation(x, y)
+            end
         end
     end)
 
-    MinimapZoneText:SetParent(border)
+    MinimapZoneText:SetParent(Minimap)
     MinimapZoneText:ClearAllPoints()
     MinimapZoneText:SetPoint("BOTTOMLEFT", Minimap, "BOTTOMLEFT", 7, 5)
     MinimapZoneText:SetPoint("BOTTOMRIGHT", Minimap, "BOTTOMRIGHT", -7, 5)
@@ -161,7 +165,7 @@ modules.Register("minimap", function(...)
     cluster.ZoneTextButton:SetAlpha(0)
     cluster.ZoneTextButton:EnableMouse(false)
 
-    local zoneHover = CreateFrame("Button", nil, border)
+    local zoneHover = CreateFrame("Button", nil, Minimap)
     zoneHover:SetAllPoints(MinimapZoneText)
     zoneHover:SetScript("OnEnter", function(self)
         if C_GameRules.IsGameRuleActive(Enum.GameRule.WorldMapDisabled) then return end
@@ -181,7 +185,8 @@ modules.Register("minimap", function(...)
     local dayNight
     if cluster.DielFrame then
         cluster.DielFrame:SetAlpha(0)
-        local indicator = CreateFrame("Frame", nil, Minimap)
+        local indicator = CreateFrame("Frame", nil, cluster)
+        indicator.ignoreInLayout = true
         indicator:SetSize(16, 16)
         indicator:SetFrameLevel(Minimap:GetFrameLevel() + 5)
         local icon = indicator:CreateTexture(nil, "ARTWORK")

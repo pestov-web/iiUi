@@ -3,7 +3,7 @@ modules.Register("unitframes", function(...)
     local _, ns = ...
     local oUF = ns.oUF
 
-    local texture = [[Interface\AddOns\iiUi\Media\oUF_iiUi\Smoothv2]]
+    local texture = [[Interface\TargetingFrame\UI-StatusBar]]
     local raidPowerSize, partyPowerSize = 3, 5
     -- Все ранги одного заклинания занимают один слот.
     local trackedBuffRanks = {

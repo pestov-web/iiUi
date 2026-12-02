@@ -5,6 +5,7 @@ local modules = {
     { id = "minimap", label = "Квадратная миникарта" },
     { id = "stats", label = "Задержка, FPS и координаты (LynStats)" },
     { id = "automation", label = "Автоматизация и масштаб (aSettings)" },
+    { id = "rufix", label = "Сокращения в подсказках предметов (snt_rufix, ruRU)" },
 }
 local initializers = {}
 
