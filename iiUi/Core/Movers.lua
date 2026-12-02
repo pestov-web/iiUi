@@ -1,6 +1,13 @@
 local _, ns = ...
 local elements = {}
-local order = { "party", "raid" }
+local order = { "player", "target", "targettarget", "focus", "focustarget", "pet", "party", "raid" }
+local anchors = {
+    TOPLEFT = { 0, 1 },
+    TOP = { 0.5, 1 },
+    TOPRIGHT = { 1, 1 },
+    LEFT = { 0, 0.5 },
+    BOTTOMRIGHT = { 1, 0 },
+}
 local editor, preview, selected
 local dragging, pendingResize = false, false
 
@@ -8,28 +15,26 @@ local function place(frame, item)
     frame:ClearAllPoints()
     local position = iiUiCharacterDB.positions[item.id]
     if type(position) ~= "table" or type(position.x) ~= "number" or type(position.y) ~= "number" then
-        frame:SetPoint(item.point, UIParent, item.point, item.x, item.y)
+        frame:SetPoint(item.point, item.relativeTo, item.relativePoint, item.x, item.y)
         return
     end
 
     -- Сохраняем точку привязки как долю экрана. Весь образец должен оставаться видимым.
     local width, height = UIParent:GetSize()
-    local minX = item.width
-    local maxX = width
-    local minY = 0
-    local maxY = height - item.height
-    if item.point == "LEFT" then
-        minX, maxX = 0, width - item.width
-        minY, maxY = item.height / 2, height - item.height / 2
-    end
+    local anchor = anchors[item.point]
+    local minX, minY = item.width * anchor[1], item.height * anchor[2]
+    local maxX, maxY = width - item.width + minX, height - item.height + minY
     local x = math.max(minX, math.min(maxX, position.x * width))
     local y = math.max(minY, math.min(maxY, position.y * height))
     frame:SetPoint(item.point, UIParent, "BOTTOMLEFT", x, y)
 end
 
-function ns.RegisterMover(id, label, frame, width, height, point, x, y)
+function ns.RegisterMover(id, label, frame, width, height, point, x, y, relativeTo, relativePoint)
     if type(iiUiCharacterDB.positions) ~= "table" then iiUiCharacterDB.positions = {} end
-    local item = { id = id, label = label, frame = frame, width = width, height = height, point = point, x = x, y = y }
+    local item = {
+        id = id, label = label, frame = frame, width = width, height = height,
+        point = point, x = x, y = y, relativeTo = relativeTo or UIParent, relativePoint = relativePoint or point,
+    }
     elements[id] = item
     if InCombatLockdown() then
         pendingResize = true
@@ -44,19 +49,17 @@ local function stopDrag(save)
     preview:StopMovingOrSizing()
     preview:SetUserPlaced(false)
     if save and not InCombatLockdown() then
-        local x, y
-        if selected.point == "LEFT" then
-            local _, centerY = preview:GetCenter()
-            x, y = preview:GetLeft(), centerY
-        else
-            x, y = preview:GetRight(), preview:GetBottom()
-        end
+        local anchor = anchors[selected.point]
+        local centerX, centerY = preview:GetCenter()
+        local x = anchor[1] == 0 and preview:GetLeft() or (anchor[1] == 1 and preview:GetRight() or centerX)
+        local y = anchor[2] == 0 and preview:GetBottom() or (anchor[2] == 1 and preview:GetTop() or centerY)
         local width, height = UIParent:GetSize()
         if x and y and width > 0 and height > 0 then
             iiUiCharacterDB.positions[selected.id] = {
                 x = (x - UIParent:GetLeft()) / width, y = (y - UIParent:GetBottom()) / height,
             }
             place(selected.frame, selected)
+            place(preview, selected)
         end
     end
 end
@@ -72,7 +75,6 @@ end
 
 local function createEditor()
     editor = CreateFrame("Frame", "iiUiMoveWindow", UIParent, "BasicFrameTemplateWithInset")
-    editor:SetSize(364, 122)
     editor:SetPoint("TOP", UIParent, "TOP", 0, -34)
     editor:SetFrameStrata("DIALOG")
     editor.TitleText:SetText("Расположение элементов iiUi")
@@ -88,22 +90,24 @@ local function createEditor()
         control:SetText(text)
         control:SetScript("OnClick", action)
     end
-    local x = 14
+    local index = 0
     for _, id in ipairs(order) do
         local item = elements[id]
         if item then
-            button(item.label, x, -50, function() selectItem(item) end)
-            x = x + 114
+            button(item.label, 14 + (index % 3) * 114, -50 - math.floor(index / 3) * 27, function() selectItem(item) end)
+            index = index + 1
         end
     end
-    button("Сбросить", 70, -84, function()
+    local footer = 57 + math.ceil(index / 3) * 27
+    editor:SetSize(364, footer + 38)
+    button("Сбросить", 70, -footer, function()
         if InCombatLockdown() then return end
         stopDrag(false)
         iiUiCharacterDB.positions[selected.id] = nil
         place(selected.frame, selected)
         selectItem(selected)
     end)
-    button("Готово", 186, -84, function() editor:Hide() end)
+    button("Готово", 186, -footer, function() editor:Hide() end)
 
     -- Образец независим от защищённых заголовков и виден даже вне группы.
     preview = CreateFrame("Frame", nil, UIParent)
@@ -134,7 +138,11 @@ function ns.OpenMovers()
         print("iiUi: расположение элементов можно изменить после боя.")
         return
     end
-    local first = selected or elements.party or elements.raid
+    local first = selected
+    for _, id in ipairs(order) do
+        if first then break end
+        first = elements[id]
+    end
     if not first then
         print("iiUi: для перемещения включи рамки персонажей.")
         return
