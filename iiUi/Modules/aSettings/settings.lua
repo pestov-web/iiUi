@@ -40,7 +40,7 @@ modules.Register("automation", function(...)
     -- Панель использует те же настройки персонажа, что и команды чата.
     local category = Settings.RegisterVerticalLayoutCategory("aSettings")
     local options = {
-        {"UIScale", "Automatic UI scale"},
+        {"UIScale", "Automatic UI scale (account-wide)"},
         {"AutoRepair", "Repair equipment at merchants"},
         {"UseGuildBank", "Use guild funds for repairs when available"},
         {"SellGreyCrap", "Sell poor-quality items at merchants"},
@@ -52,11 +52,12 @@ modules.Register("automation", function(...)
     }
     for _, option in ipairs(options) do
         local key, label = option[1], option[2]
+        local config = key == "UIScale" and iiUiDB or iiUiCharacterDB
         local setting = Settings.RegisterProxySetting(category, addonName .. "_" .. key,
             Settings.VarType.Boolean, label, false,
-            function() return iiUiCharacterDB and iiUiCharacterDB[key] == true end,
+            function() return config[key] == true end,
             function(value)
-                iiUiCharacterDB[key] = value
+                config[key] = value
                 if key == "UIScale" then addon.applyScale() end
                 if key == "NoErrors" then addon.updateErrors() end
             end)

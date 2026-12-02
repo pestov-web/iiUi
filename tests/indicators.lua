@@ -3,14 +3,17 @@ local function widget()
     local methods = { SetSize=noop, SetPoint=noop, SetAllPoints=noop, ClearAllPoints=noop, SetWordWrap=noop, SetMaxLines=noop,
         SetColorTexture=noop, SetStatusBarTexture=noop, SetStatusBarColor=noop, SetReverseFill=noop,
         SetWidth=noop, SetHeight=noop, SetOrientation=noop, SetClipsChildren=noop, SetScript=noop,
-        SetFrameStrata=noop, SetClampedToScreen=noop, Hide=noop, SetHighlightTexture=noop,
+        SetFrameStrata=noop, SetClampedToScreen=noop, SetHighlightTexture=noop,
         SetText=noop, RegisterEvent=noop, SetVisibility=noop, HookScript=noop, Tag=noop }
     function methods:SetTexture(path) self.texture = path end
+    function methods:Hide() self.hidden = true end
     methods.CreateTexture, methods.GetStatusBarTexture, methods.CreateFontString = widget, widget, widget
     return methods
 end
 
 CreateFrame = widget
+CompactRaidFrameContainer = {}
+function CompactRaidFrameContainer:SetParent(parent) self.parent = parent end
 Enum = { UnitIncomingHealClampMode = {MissingHealth=1}, TooltipDataType = {Item=1} }
 iiUiDB, SlashCmdList, UISpecialFrames = {}, {}, {}
 Settings = {
@@ -53,6 +56,7 @@ local function checkGroupAuras(class, style, expectedRanks)
     partyUnits = {}
     partyDriver = nil
     loadModule("oUF_iiUi/groups.lua")
+    assert(CompactRaidFrameContainer.parent.hidden)
     local expected = {}
     for index = 1, 4 do
         expected[#expected + 1] = "party" .. index

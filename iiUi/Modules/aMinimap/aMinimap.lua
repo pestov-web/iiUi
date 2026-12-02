@@ -90,20 +90,6 @@ modules.Register("minimap", function(...)
     hooksecurefunc(cluster, "UpdateMinimapConfig", placeDefaultMinimap)
     placeDefaultMinimap()
 
-    -- Обычное время уже показывает LynStats. Штатный будильник может показать часы снова.
-    if TimeManagerClockButton then
-        TimeManagerClockButton:Hide()
-    else
-        local clockLoad = CreateFrame("Frame")
-        clockLoad:RegisterEvent("ADDON_LOADED")
-        clockLoad:SetScript("OnEvent", function(self, _, addonName)
-            if addonName == "Blizzard_TimeManager" then
-                self:UnregisterEvent("ADDON_LOADED")
-                if TimeManagerClockButton then TimeManagerClockButton:Hide() end
-            end
-        end)
-    end
-
     local shortcutLabels = {
         CharacterMicroButton = CHARACTER_BUTTON or "Персонаж",
         ProfessionMicroButton = PROFESSIONS_BUTTON or "Профессии",
@@ -217,11 +203,13 @@ modules.Register("minimap", function(...)
             end
         end
     end
-    local iconEvents = CreateFrame("Frame")
-    iconEvents:RegisterEvent("ADDON_LOADED")
-    iconEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
-    iconEvents:SetScript("OnEvent", function() C_Timer.After(0, hideAddonButtons) end)
-    hideAddonButtons()
+    if config.hideAddonButtons == true then
+        local iconEvents = CreateFrame("Frame")
+        iconEvents:RegisterEvent("ADDON_LOADED")
+        iconEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+        iconEvents:SetScript("OnEvent", function() C_Timer.After(0, hideAddonButtons) end)
+        hideAddonButtons()
+    end
 
     -- Показываем кнопку календаря, пока штатный индикатор сообщает о приглашении.
     local function updateCalendarButton()
@@ -322,6 +310,15 @@ modules.Register("minimap", function(...)
     classLabel:SetPoint("LEFT", classColor, "RIGHT", 2, 0)
     classLabel:SetText("Цвет класса персонажа")
 
+    local hideButtons = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    hideButtons:SetPoint("TOPLEFT", 12, -228)
+    local hideButtonsLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    hideButtonsLabel:SetPoint("LEFT", hideButtons, "RIGHT", 2, 0)
+    hideButtonsLabel:SetText("Скрывать кнопки аддонов после /reload")
+    hideButtons:SetScript("OnClick", function(self)
+        config.hideAddonButtons = self:GetChecked() == true
+    end)
+
     local colorButton = button("Выбрать цвет", 160, 16, -158, function()
         ColorPickerFrame:SetupColorPickerAndShow({
             r = config.r, g = config.g, b = config.b,
@@ -340,6 +337,7 @@ modules.Register("minimap", function(...)
         refreshThickness()
         refreshOpacity()
         classColor:SetChecked(config.classColor)
+        hideButtons:SetChecked(config.hideAddonButtons == true)
         colorButton:SetEnabled(not config.classColor)
     end
 

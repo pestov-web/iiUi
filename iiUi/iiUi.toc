@@ -2,9 +2,9 @@
 ## AllowLoadGameType: camelot
 ## Title: iiUi
 ## Notes: iiUi for WoW Forever
-## Dependencies: Blizzard_Minimap, Blizzard_ColorPickerFrame
+## Dependencies: Blizzard_Minimap, Blizzard_ColorPickerFrame, Blizzard_CompactRaidFrames
 ## OptionalDeps: Clique
-## SavedVariables: iiUiDB, iiUiMinimapDB
+## SavedVariables: iiUiDB, iiUiMinimapDB, iiUiStatsDB
 ## SavedVariablesPerCharacter: iiUiCharacterDB
 
 Core\Modules.lua
@@ -14,6 +14,7 @@ Modules\oUF_iiUi\layout.lua
 Modules\oUF_iiUi\group-button.xml
 Modules\oUF_iiUi\groups.lua
 Modules\aMinimap\aMinimap.lua
+Modules\LynStats\LynStats.lua
 Modules\aSettings\aSettings.lua
 Modules\aSettings\automation.lua
 Modules\aSettings\mounts.lua

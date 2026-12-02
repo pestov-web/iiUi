@@ -54,12 +54,12 @@ modules.Register("unitframes", function(...)
     end
 
     local function addDispelOutline(button, health)
-        -- Текстуры наследуют видимость кнопки ауры. Верхние 2 пикселя оставляем индикатору угрозы.
+        -- Текстуры наследуют видимость кнопки ауры.
         local function edge(first, second, vertical)
             local texture = button:CreateTexture(nil, "OVERLAY")
             texture:SetColorTexture(0.78, 0.38, 1, 0.95)
-            texture:SetPoint(first, health, first, 0, first:find("TOP", 1, true) and -2 or 0)
-            texture:SetPoint(second, health, second, 0, second:find("TOP", 1, true) and -2 or 0)
+            texture:SetPoint(first, health, first)
+            texture:SetPoint(second, health, second)
             if vertical then
                 texture:SetWidth(1)
             else
@@ -187,11 +187,6 @@ modules.Register("unitframes", function(...)
             frame.LeaderIndicator = leader
 
             frame.GroupRoleIndicator = indicator(frame, 10, "BOTTOMRIGHT", isRaid and -4 or 0, 0)
-            frame.ThreatIndicator = health:CreateTexture(nil, "OVERLAY")
-            frame.ThreatIndicator:SetColorTexture(1, 1, 1)
-            frame.ThreatIndicator:SetPoint("TOPLEFT", health)
-            frame.ThreatIndicator:SetPoint("TOPRIGHT", health)
-            frame.ThreatIndicator:SetHeight(2)
             frame.ResurrectIndicator = indicator(frame, 12, "CENTER", 0, 0)
             frame.SummonIndicator = indicator(frame, 12, "CENTER", 0, -10)
 
@@ -254,6 +249,12 @@ modules.Register("unitframes", function(...)
     })
     ns.RegisterMover("raid", "Рейд", raid, 355, 185, "BOTTOMRIGHT", -27, 27)
     raid:SetVisibility("raid")
+    if CompactRaidFrameContainer then
+        -- Штатный менеджер может показать контейнер снова при смене состава рейда.
+        local hiddenParent = CreateFrame("Frame", nil, UIParent)
+        hiddenParent:Hide()
+        CompactRaidFrameContainer:SetParent(hiddenParent)
+    end
     oUF:SetActiveStyle("iiUi Forever")
 
 end)

@@ -97,7 +97,8 @@ modules.Register("unitframes", function(...)
         end
         local time = button.Time
         if time then
-            time:SetFont([[Interface\AddOns\iiUi\Media\Fonts\FRIZQT__.TTF]], 10, "OUTLINE")
+            local font = GameFontNormal:GetFont()
+            time:SetFont(font, 10, "OUTLINE")
             time:ClearAllPoints()
             time:SetPoint("LEFT", button, "LEFT", 1, 0)
             time:SetPoint("RIGHT", button, "RIGHT", -1, 0)

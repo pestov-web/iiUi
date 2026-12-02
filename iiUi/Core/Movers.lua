@@ -65,7 +65,7 @@ local function selectItem(item)
     stopDrag(false)
     selected = item
     preview:SetSize(item.width, item.height)
-    preview.label:SetText(item.id == "threat" and "Моя угроза    65%" or item.label)
+    preview.label:SetText(item.label)
     place(preview, item)
     preview:Show()
 end
@@ -136,7 +136,7 @@ function ns.OpenMovers()
     end
     local first = selected or elements.party or elements.raid
     if not first then
-        print("iiUi: для перемещения включи рамки персонажей или модуль угрозы.")
+        print("iiUi: для перемещения включи рамки персонажей.")
         return
     end
     if not editor then createEditor() end

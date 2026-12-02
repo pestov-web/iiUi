@@ -5,7 +5,7 @@ modules.Register("automation", function(...)
 
     local function applyScale()
         local previous = iiUiDB.previousUIScale
-        if not iiUiCharacterDB.UIScale and not previous then return end
+        if not iiUiDB.UIScale and not previous then return end
 
         -- Во время боя ждём события выхода из боя.
         if InCombatLockdown() then
@@ -13,7 +13,7 @@ modules.Register("automation", function(...)
             return
         end
 
-        if not iiUiCharacterDB.UIScale then
+        if not iiUiDB.UIScale then
             C_CVar.SetCVar("uiScale", previous.scale)
             C_CVar.SetCVar("useUiScale", previous.enabled)
             if C_CVar.GetCVar("uiScale") == previous.scale and C_CVar.GetCVar("useUiScale") == previous.enabled then
@@ -53,19 +53,17 @@ modules.Register("automation", function(...)
             self:UnregisterEvent(event)
         end
 
-        if iiUiCharacterDB then
-            applyScale()
-        end
+        applyScale()
     end)
 
     SLASH_IIUISCALE1 = "/iiuiscale"
     SlashCmdList.IIUISCALE = function(command)
         if command == "on" or command == "off" then
-            iiUiCharacterDB.UIScale = command == "on"
+            iiUiDB.UIScale = command == "on"
             applyScale()
         end
 
-        print("iiUi UI scale: " .. (iiUiCharacterDB.UIScale and "on" or "off") ..
+        print("iiUi UI scale: " .. (iiUiDB.UIScale and "on" or "off") ..
             " (/iiuiscale on | off)")
     end
 

@@ -2,6 +2,7 @@ local addonName, ns = ...
 local modules = {
     { id = "unitframes", label = "Рамки персонажей (oUF)" },
     { id = "minimap", label = "Квадратная миникарта" },
+    { id = "stats", label = "Задержка, FPS и координаты (LynStats)" },
     { id = "automation", label = "Автоматизация и масштаб (aSettings)" },
 }
 local initializers = {}
@@ -16,6 +17,10 @@ local function initializeSettings()
     if type(iiUiDB) ~= "table" then iiUiDB = {} end
     if type(iiUiDB.modules) ~= "table" then iiUiDB.modules = {} end
     if type(iiUiCharacterDB) ~= "table" then iiUiCharacterDB = {} end
+    if type(iiUiStatsDB) ~= "table" then iiUiStatsDB = {} end
+    if iiUiDB.UIScale == nil and (iiUiCharacterDB.UIScale == true or type(iiUiDB.previousUIScale) == "table") then
+        iiUiDB.UIScale = true
+    end
 end
 
 local function createMenu()

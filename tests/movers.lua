@@ -14,6 +14,7 @@ local function widget()
     function f:SetPoint(...) self.point = {...} end
     function f:ClearAllPoints() assert(not self.secure or not combat); self.point = nil end
     function f:GetRight() return 700 end
+    function f:GetLeft() return 520 end
     function f:GetBottom() return 180 end
     function f:GetCenter() return 610, 180 end
     function f:GetTop() return 340 end
@@ -52,13 +53,13 @@ end
 loadEditor()
 local party = widget()
 party.secure = true
-ns.RegisterMover("party", "Группа", party, 100, 79, "BOTTOMRIGHT", -27, 27)
+ns.RegisterMover("party", "Группа", party, 100, 79, "LEFT", 27, 0)
 ns.OpenMovers()
-assert(preview.point[1] == "BOTTOMRIGHT" and buttons["Рейд"] == nil)
+assert(preview.point[1] == "LEFT" and buttons["Рейд"] == nil)
 buttons["Группа"]:OnClick()
 preview:OnDragStart()
 preview:OnDragStop()
-assert(party.point[4] == 700 and party.point[5] == 180)
+assert(party.point[4] == 520 and party.point[5] == 180)
 assert(not preview.moving)
 
 -- Бой прерывает перенос и откладывает смену размера защищённого заголовка.
@@ -68,15 +69,15 @@ events:OnEvent("PLAYER_REGEN_DISABLED")
 assert(not preview.moving and not preview.shown)
 width, height = 600, 400
 UIParent:OnSizeChanged()
-assert(party.point[4] == 700)
+assert(party.point[4] == 520)
 combat = false
 events:OnEvent("PLAYER_REGEN_ENABLED")
-assert(party.point[4] == 420 and party.point[5] == 90)
+assert(party.point[4] == 312 and party.point[5] == 90)
 loadEditor()
-ns.RegisterMover("party", "Группа", party, 100, 79, "BOTTOMRIGHT", -27, 27)
-assert(party.point[4] == 420)
+ns.RegisterMover("party", "Группа", party, 100, 79, "LEFT", 27, 0)
+assert(party.point[4] == 312)
 ns.OpenMovers()
 buttons["Сбросить"]:OnClick()
-assert(iiUiCharacterDB.positions.party == nil and party.point[4] == -27 and party.point[5] == 27)
+assert(iiUiCharacterDB.positions.party == nil and party.point[4] == 27 and party.point[5] == 0)
 buttons["Готово"]:OnClick()
 assert(not preview.shown)
