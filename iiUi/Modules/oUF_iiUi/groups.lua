@@ -270,5 +270,6 @@ modules.Register("unitframes", function(...)
         CompactRaidFrameContainer:SetParent(hiddenParent)
     end
     oUF:SetActiveStyle("iiUi Forever")
+    ns.OpenPartySettings = function() Settings.OpenToCategory(category:GetID()) end
 
 end)

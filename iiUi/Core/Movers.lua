@@ -150,6 +150,7 @@ function ns.OpenMovers()
     if not editor then createEditor() end
     editor:Show()
     selectItem(first)
+    return true
 end
 
 local events = CreateFrame("Frame")

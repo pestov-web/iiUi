@@ -1,7 +1,9 @@
 ## Interface: 16001
 ## AllowLoadGameType: camelot
-## Title: iiUi
+## Title: Immolate Impruved UI
 ## Notes: iiUi for WoW Forever
+## IconTexture: Interface\Icons\Spell_Fire_Immolation
+## AddonCompartmentFunc: iiUi_OpenSettings
 ## Dependencies: Blizzard_Minimap, Blizzard_ColorPickerFrame, Blizzard_CompactRaidFrames
 ## OptionalDeps: Clique
 ## SavedVariables: iiUiDB, iiUiMinimapDB, iiUiStatsDB
@@ -9,6 +11,7 @@
 
 Core\Modules.lua
 Core\Movers.lua
+Core\Window.lua
 Libs\oUF\oUF.xml
 Modules\iiFilter\iiFilter.lua
 Modules\oUF_iiUi\layout.lua

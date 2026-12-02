@@ -4,7 +4,7 @@ SLASH_IIUI1 = "/iiui"
 SlashCmdList.IIUI = function(message)
     local command, argument = strtrim(message):lower():match("^(%S*)%s*(.*)$")
     if command == "" or command == "modules" then
-        ns.OpenModules()
+        ns.OpenWindow()
     elseif command == "move" then
         ns.OpenMovers()
     elseif command == "settings" and SlashCmdList.IIUI_SETTINGS then

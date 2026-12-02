@@ -25,8 +25,9 @@ local function initializeSettings()
 end
 
 local function createMenu()
-    local category = Settings.RegisterVerticalLayoutCategory("iiUi")
+    local category = Settings.RegisterVerticalLayoutCategory("Immolate Impruved UI")
     ns.SettingsCategory = category
+    ns.ModuleSettings = {}
     for _, module in ipairs(modules) do
         local id = module.id
         local setting = Settings.RegisterProxySetting(category, "iiUi_MODULE_" .. id,
@@ -34,9 +35,9 @@ local function createMenu()
             function() return iiUiDB.modules[id] ~= false end,
             function(value) iiUiDB.modules[id] = value end)
         Settings.CreateCheckbox(category, setting, "Изменение вступит в силу после /reload.")
+        ns.ModuleSettings[#ns.ModuleSettings + 1] = { label = module.label, setting = setting }
     end
     Settings.RegisterAddOnCategory(category)
-    ns.OpenModules = function() Settings.OpenToCategory(category:GetID()) end
 end
 
 local events = CreateFrame("Frame")
